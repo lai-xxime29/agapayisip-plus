@@ -14,8 +14,8 @@ select cron.schedule(
   '*/5 * * * *',
   $$
   select net.http_post(
-    url     := 'https://CHANGE-ME.onrender.com/api/run-reminders',          -- CHANGE ME: your Render address
-    headers := jsonb_build_object('x-cron-secret', 'CHANGE-ME-SECRET'),     -- CHANGE ME: your CRON_SECRET
+    url     := 'https://agapayisip-plus.onrender.com/api/run-reminders',          -- CHANGE ME: your Render address
+    headers := jsonb_build_object('x-cron-secret', 'bcdc7eef9c409915c0a2ed22e5fb779c'),     -- CHANGE ME: your CRON_SECRET
     timeout_milliseconds := 60000
   );
   $$

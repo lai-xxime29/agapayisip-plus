@@ -12,7 +12,8 @@ begin
   perform log_audit('set_user_' || p_status, 'user', p_user_id::text);
 end $$;
 
-grant execute on function set_user_status(uuid, text) to authenticated;
+revoke execute on function set_user_status(uuid, text) from public, anon, authenticated;
+grant  execute on function set_user_status(uuid, text) to authenticated;
 
 -- Aggregates only (no names): used by the Coordinator and Administrator overview
 create or replace view stats_overview as

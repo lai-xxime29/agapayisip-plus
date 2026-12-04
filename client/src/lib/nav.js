@@ -35,5 +35,6 @@ export const NAV = {
   patient: [
     { label: 'Home', to: '/dashboard' },
     { label: 'My appointments', to: '/my-appointments' },
+    { label: 'My medicines', to: '/my-medicines' },
   ],
 }

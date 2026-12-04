@@ -28,7 +28,9 @@ export function usePatientData() {
     const now = Date.now()
     const upcoming = appts.filter((a) => ['upcoming', 'reschedule_requested'].includes(a.status) && new Date(a.scheduled_at) >= now)
       .sort((a, b) => new Date(a.scheduled_at) - new Date(b.scheduled_at))
-    setState({ me, appts, names, next: upcoming[0] ?? null, bhw: names[me.assigned_bhw] ?? null })
+    const { data: contact } = await supabase.rpc('my_bhw_contact')
+    const bhwPhone = contact?.[0]?.phone ?? null
+    setState({ me, appts, names, next: upcoming[0] ?? null, bhw: names[me.assigned_bhw] ?? null, bhwPhone })
   }, [profile.user_id])
 
   useEffect(() => { load() }, [load])

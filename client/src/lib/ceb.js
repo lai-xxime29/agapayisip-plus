@@ -40,7 +40,12 @@ export const CEB = {
   'No past appointments yet.': 'Wala pay miaging appointment.',
   'Completed': 'Nahuman', 'Missed': 'Wala maadtoan', 'Upcoming': 'Umaabot',
   'Reschedule requested': 'Gihangyo ang bag-ong petsa', 'Rescheduled': 'Gi-reschedule',
-  'My BHW': 'Akong BHW', 'Not assigned yet': 'Wala pa gi-assign', 'Ask your health center': 'Pangutana sa imong health center',
+  'My BHW': 'Akong BHW',
+  'My medicines': 'Akong mga tambal',
+  'This is what your doctor wrote down for you. Do not change or stop a medicine without asking your doctor.': 'Kini ang gisulat sa imong doktor para nimo. Ayaw usba o undanga ang tambal nga dili mangutana sa imong doktor.',
+  'No medicines have been written down yet.': 'Wala pay gisulat nga tambal.',
+  'Your BHW has not added a number yet': 'Wala pa magdugang og numero ang imong BHW',
+  'You are offline. Changes cannot be saved until you reconnect.': 'Offline ka. Dili ma-save ang mga pagbag-o hangtod makakonektar ka pag-usab.', 'Not assigned yet': 'Wala pa gi-assign', 'Ask your health center': 'Pangutana sa imong health center',
   'Your BHW in {purok}': 'Imong BHW sa {purok}',
   'Could not load your record: {e}': 'Wala maload ang imong rekord: {e}',
   'Your account is not linked to a patient record yet. Please ask your barangay health worker.':

@@ -55,6 +55,7 @@ returns void language sql security definer set search_path = public as $$
   delete from login_attempts where username = lower(trim(p_username))
 $$;
 
-revoke execute on function login_lock_seconds(text), record_login_failure(text), clear_login_failures(text) from public;
-grant  execute on function login_lock_seconds(text), record_login_failure(text) to anon, authenticated;
-grant  execute on function clear_login_failures(text) to authenticated;
+-- Supabase gives new functions to "anon" by default, so close them to everyone first, then open only what is needed
+revoke execute on function login_lock_seconds(text), record_login_failure(text), clear_login_failures(text) from public, anon, authenticated;
+grant  execute on function login_lock_seconds(text), record_login_failure(text) to anon, authenticated;  -- needed before sign-in
+grant  execute on function clear_login_failures(text) to authenticated;                                  -- only after a successful sign-in

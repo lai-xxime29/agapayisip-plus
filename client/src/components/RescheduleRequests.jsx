@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { whenLabel, dayLabel } from '../lib/format'
 import { Card, Lock } from './ui'
+import { notifyRescheduled } from '../lib/push'
 
 const REASON = { no_fare: 'No fare', sick: 'Feeling unwell', work_or_school: 'Work or school', no_companion: 'No companion', other: 'Other' }
 
@@ -43,6 +44,7 @@ export default function RescheduleRequests({ limit = 50, onChange, showLink = fa
     const { error } = await supabase.rpc('resolve_reschedule', { p_appointment_id: id, p_new_at: new Date(when).toISOString() })
     setBusy(false)
     if (error) { setError(error.message); return }
+    notifyRescheduled(id)
     setOpenId(''); await load(); onChange?.()
   }
 

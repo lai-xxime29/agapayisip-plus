@@ -49,6 +49,20 @@ export async function disablePush() {
   return 'off'
 }
 
+// Tells the server the psychiatrist just set a new date, so it can message the patient.
+// Best effort: the new date is already saved, so a failure here must never block the doctor.
+export async function notifyRescheduled(oldAppointmentId) {
+  if (!SERVER_URL) return
+  try {
+    const { data } = await supabase.auth.getSession()
+    await fetch(`${SERVER_URL}/api/push/reschedule`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${data.session?.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ appointment_id: oldAppointmentId }),
+    })
+  } catch { /* ignore */ }
+}
+
 // Asks the server to send a test message to this user's phones. Returns how many were reached.
 export async function sendTestPush() {
   if (!SERVER_URL) throw new Error('The reminder server is not set up yet.')

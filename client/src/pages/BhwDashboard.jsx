@@ -5,6 +5,7 @@ import { useAuth } from '../lib/AuthContext'
 import { whenLabel, referredLabel, dayLabel, longDate, greeting, daysSince, time12 } from '../lib/format'
 import { Badge, Card, PatientCell, Table, GhostButton } from '../components/ui'
 import TaskRow from '../components/TaskRow'
+import PhoneCard from '../components/PhoneCard'
 
 const APPT_TONE = { upcoming: 'blue', missed: 'red', reschedule_requested: 'amber', completed: 'green', rescheduled: 'gray' }
 const APPT_LABEL = { upcoming: 'Upcoming', missed: 'Missed', reschedule_requested: 'Reschedule requested', completed: 'Completed', rescheduled: 'Rescheduled' }
@@ -167,6 +168,7 @@ export default function BhwDashboard() {
               ))}
             </ul>
           </Card>
+          <PhoneCard />
         </div>
       </div>
     </div>

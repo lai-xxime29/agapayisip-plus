@@ -19,6 +19,7 @@ import Users from './pages/Users'
 import AuditLog from './pages/AuditLog'
 import Archive from './pages/Archive'
 import Privacy from './pages/Privacy'
+import MyMedicines from './pages/MyMedicines'
 
 export default function App() {
   return (
@@ -53,6 +54,7 @@ export default function App() {
       <Route element={<ProtectedRoute allowedRoles={['patient']} />}>
         <Route element={<DashboardLayout />}>
           <Route path="/my-appointments" element={<MyAppointments />} />
+          <Route path="/my-medicines" element={<MyMedicines />} />
         </Route>
       </Route>
       <Route element={<ProtectedRoute allowedRoles={['patient', 'bhw']} />}>

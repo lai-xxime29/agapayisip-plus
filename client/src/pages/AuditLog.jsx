@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { whenLabel } from '../lib/format'
-import { Table } from '../components/ui'
+import { Table, GhostButton } from '../components/ui'
+import { downloadCsv, stamp } from '../lib/csv'
 
 const ACTION_LABEL = {
+  create_account: 'Created an account', reset_password: 'Reset a password',
+  set_my_phone: 'Saved contact number',
   login: 'Signed in', register_patient: 'Registered a patient', archive_patient: 'Archived a patient',
   referral_arrived: 'Marked referral arrived', set_user_inactive: 'Deactivated an account', set_user_active: 'Reactivated an account',
+  privacy_consent: 'Accepted the privacy notice', request_reschedule: 'Asked for a new appointment date',
+  resolve_reschedule: 'Set a new appointment date', account_locked: 'Account locked after wrong passwords',
 }
 const pretty = (a) => ACTION_LABEL[a] ?? a.replaceAll('_', ' ')
 
@@ -27,16 +32,25 @@ export default function AuditLog() {
     })()
   }, [action])
 
+  const exportCsv = () => downloadCsv(`agapayisip-audit-log-${stamp()}.csv`, [
+    ['When', 'Name', 'Username', 'Action', 'Record'],
+    ...rows.map((r) => [r.created_at, r.user?.full_name ?? 'System', r.user?.username ?? '', pretty(r.action), r.entity_id ? `${r.entity} ${r.entity_id}` : '']),
+  ])
+
   return (
     <div className="max-w-[1100px]">
       <h1 className="text-3xl">Audit log</h1>
       <p className="text-sm text-muted mt-1 mb-4">Who did what, and when. This record cannot be edited or deleted. Showing the latest 200.</p>
 
-      <select aria-label="Filter by action" value={action} onChange={(e) => setAction(e.target.value)}
-        className="rounded-lg border border-line bg-white px-3 py-2 text-sm mb-4">
-        <option value="all">All actions</option>
-        {Object.entries(ACTION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-      </select>
+      <div className="flex flex-wrap gap-2 mb-4 print:hidden">
+        <select aria-label="Filter by action" value={action} onChange={(e) => setAction(e.target.value)}
+          className="rounded-lg border border-line bg-white px-3 py-2 text-sm">
+          <option value="all">All actions</option>
+          {Object.entries(ACTION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <GhostButton type="button" disabled={!rows?.length} onClick={exportCsv}>Download CSV</GhostButton>
+        <GhostButton type="button" onClick={() => window.print()}>Print or save as PDF</GhostButton>
+      </div>
 
       {error && <p role="alert" className="text-st-red text-sm mb-3">{error}</p>}
       <div className="rounded-xl border border-line bg-white">

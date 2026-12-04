@@ -52,7 +52,11 @@ export default function PatientHome() {
                 ) : (
                   <div className="mt-5 flex flex-wrap gap-3">
                     <Link to={`/cannot-attend/${next.appointment_id}`} className="flex-1 min-w-[160px] text-center rounded-lg bg-white text-st-red font-semibold py-3">{t('Cannot attend')}</Link>
-                    <button disabled title="Coming soon" className="flex-1 min-w-[160px] rounded-lg border border-white/30 py-3 font-semibold opacity-60">{t('Contact my BHW')}</button>
+                    {state.bhwPhone ? (
+                      <a href={`tel:${state.bhwPhone.replace(/[^0-9+]/g, '')}`} className="flex-1 min-w-[160px] text-center rounded-lg border border-white/40 py-3 font-semibold">{t('Contact my BHW')}</a>
+                    ) : (
+                      <button disabled title={t('Your BHW has not added a number yet')} className="flex-1 min-w-[160px] rounded-lg border border-white/30 py-3 font-semibold opacity-60">{t('Contact my BHW')}</button>
+                    )}
                   </div>
                 )}
               </>
@@ -87,6 +91,7 @@ export default function PatientHome() {
               <div>
                 <p className="font-semibold text-sm">{bhw ?? t('Not assigned yet')}</p>
                 <p className="text-xs text-muted">{bhw ? t('Your BHW in {purok}', { purok: state.me.purok }) : t('Ask your health center')}</p>
+                {state.bhwPhone && <a href={`tel:${state.bhwPhone.replace(/[^0-9+]/g, '')}`} className="text-xs font-semibold text-brand-teal">{state.bhwPhone}</a>}
               </div>
             </div>
           </section>

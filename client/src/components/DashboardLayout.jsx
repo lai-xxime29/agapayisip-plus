@@ -1,10 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/AuthContext'
 import { NAV, ROLE_LABELS } from '../lib/nav'
 import Logo from './Logo'
 import { useLang, LangToggle } from '../lib/i18n'
+import { useNavCounts } from '../lib/useNavCounts'
+
+function useOnline() {
+  const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine)
+  useEffect(() => {
+    const on = () => setOnline(true), off = () => setOnline(false)
+    window.addEventListener('online', on); window.addEventListener('offline', off)
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off) }
+  }, [])
+  return online
+}
 
 function initials(name) {
   return name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
@@ -18,6 +29,8 @@ export default function DashboardLayout() {
   const navigate = useNavigate()
   const canSearch = profile.role === 'bhw' || profile.role === 'psychiatrist'
   const items = NAV[profile.role] ?? NAV.patient
+  const counts = useNavCounts(profile.role)
+  const online = useOnline()
 
   function search(e) {
     e.preventDefault()
@@ -39,7 +52,12 @@ export default function DashboardLayout() {
               }`
             }
           >
-            {t(label)}
+            <span className="flex items-center justify-between gap-2">
+              <span>{t(label)}</span>
+              {counts[to] > 0 && (
+                <span aria-label={`${counts[to]} waiting`} className="min-w-5 rounded-full bg-brand-mint text-brand-deep text-[11px] font-semibold px-1.5 py-0.5 text-center">{counts[to]}</span>
+              )}
+            </span>
           </NavLink>
         ))}
       </nav>
@@ -64,8 +82,8 @@ export default function DashboardLayout() {
   )
 
   return (
-    <div className="h-screen flex">
-      <div className="hidden md:block">{sidebar}</div>
+    <div className="h-screen flex print:block print:h-auto">
+      <div className="hidden md:block print:hidden">{sidebar}</div>
 
       {open && (
         <div className="md:hidden fixed inset-0 z-20 flex">
@@ -74,8 +92,13 @@ export default function DashboardLayout() {
         </div>
       )}
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-line px-4 py-3 flex items-center gap-3">
+      <div className="flex-1 flex flex-col min-w-0 print:block">
+        {!online && (
+          <div role="status" className="bg-st-amber text-white text-sm font-semibold px-4 py-2 text-center print:hidden">
+            {t('You are offline. Changes cannot be saved until you reconnect.')}
+          </div>
+        )}
+        <header className="bg-white border-b border-line px-4 py-3 flex items-center gap-3 print:hidden">
           <button
             className="md:hidden rounded-md border border-line px-3 py-2 text-sm"
             onClick={() => setOpen(true)}
@@ -97,7 +120,7 @@ export default function DashboardLayout() {
           <LangToggle className="ml-auto" />
         </header>
 
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-6 print:overflow-visible print:p-0">
           <Outlet />
         </main>
       </div>

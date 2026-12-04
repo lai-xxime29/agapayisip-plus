@@ -57,3 +57,30 @@ export async function runReminders(sb, send, now = new Date()) {
   }
   return summary
 }
+
+// Tell the patient the new date after the psychiatrist answers a "cannot attend" request.
+// Fixed template only (BRL-08). Only the psychiatrist who created the new appointment, within 15 minutes, can trigger it.
+export async function notifyReschedule(sb, send, psychiatristId, oldAppointmentId, now = new Date()) {
+  const { data: old } = await sb.from('appointments').select('patient_id, status').eq('appointment_id', oldAppointmentId).maybeSingle()
+  if (!old || old.status !== 'rescheduled') return { sent: false, reason: 'not_rescheduled' }
+  const since = new Date(now.getTime() - 15 * 60 * 1000).toISOString()
+  const { data: fresh } = await sb.from('appointments').select('appointment_id, scheduled_at')
+    .eq('patient_id', old.patient_id).eq('status', 'upcoming').eq('created_by', psychiatristId).gte('created_at', since)
+    .order('created_at', { ascending: false }).limit(1)
+  if (!fresh?.length) return { sent: false, reason: 'no_new_appointment' }
+  const appt = fresh[0]
+  const when = new Intl.DateTimeFormat('en-PH', {
+    timeZone: 'Asia/Manila', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true,
+  }).format(new Date(appt.scheduled_at))
+  const message = `Bag-ong petsa / New date: Check-up sa ${CLINIC}, ${when}.`
+  const base = { patient_id: old.patient_id, appointment_id: appt.appointment_id, message, sent_by: psychiatristId }
+  // Do not notify twice for the same new appointment
+  const { data: dup } = await sb.from('notifications').select('notification_id').eq('appointment_id', appt.appointment_id).eq('message', message).limit(1)
+  if (dup?.length) return { sent: false, reason: 'already_sent' }
+  const { data: patient } = await sb.from('patients').select('user_id').eq('patient_id', old.patient_id).maybeSingle()
+  if (!patient?.user_id) { await sb.from('notifications').insert({ ...base, delivery_status: 'no_subscription' }); return { sent: false, reason: 'no_account' } }
+  const { devices, results } = await pushToUser(sb, send, patient.user_id, { title: 'AgapayIsip+', body: message, url: '/my-appointments' })
+  if (devices === 0) { await sb.from('notifications').insert({ ...base, delivery_status: 'no_subscription' }); return { sent: false, reason: 'no_device' } }
+  for (const r of results) await sb.from('notifications').insert({ ...base, subscription_id: r.ok ? r.subscription_id : null, delivery_status: r.ok ? 'sent' : 'failed' })
+  return { sent: results.some((r) => r.ok), devices }
+}
