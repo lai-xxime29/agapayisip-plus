@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/AuthContext'
 import { longDate, greeting } from '../lib/format'
-import { Card, Table } from '../components/ui'
+import { Card, Table, GhostButton } from '../components/ui'
+import { downloadCsv, stamp } from '../lib/csv'
 
 // Coordinator and Administrator overview: counts only, never a name (BR-05).
 export default function OverviewDashboard() {
@@ -39,6 +40,20 @@ export default function OverviewDashboard() {
     { n: stats.visits_open, label: 'Home visits open', sub: `${stats.visits_completed} completed`, tone: 'text-st-amber' },
   ]
 
+  const today = stamp()
+  const exportSummary = () => downloadCsv(`agapayisip-summary-${today}.csv`, [
+    ['Measure', 'Value'],
+    ['Active patients', stats.active_patients], ['High risk patients', stats.high_risk_patients],
+    ['Appointments attended', stats.appts_completed], ['Appointments missed', stats.appts_missed], ['Appointments upcoming', stats.appts_upcoming],
+    ['Attendance rate', pct(apptDone, apptDone + apptMissed)],
+    ['Referrals made', stats.referrals_total], ['Referrals arrived at RHU', stats.referrals_arrived], ['Referrals not arrived', stats.referrals_not_arrived],
+    ['Home visits completed', stats.visits_completed], ['Home visits open', stats.visits_open],
+  ])
+  const exportPuroks = () => downloadCsv(`agapayisip-cases-by-purok-${today}.csv`, [
+    ['Purok', 'Active cases', 'High risk', 'Discharged'],
+    ...puroks.map((r) => [r.purok, r.active_cases, r.high_risk_cases, r.discharged_cases]),
+  ])
+
   const roleCount = (r) => users?.filter((x) => x.role === r && x.status === 'active').length ?? 0
 
   return (
@@ -46,9 +61,14 @@ export default function OverviewDashboard() {
       <div>
         <h1 className="text-3xl">{greeting()}, {profile.full_name.split(' ')[0]}</h1>
         <p className="text-sm text-muted mt-1">{longDate()}. Program overview. Counts only, no patient names.</p>
+        <div className="mt-3 flex flex-wrap gap-2 print:hidden">
+          <GhostButton type="button" onClick={exportSummary}>Download summary (CSV)</GhostButton>
+          <GhostButton type="button" onClick={exportPuroks}>Download cases by purok (CSV)</GhostButton>
+          <GhostButton type="button" onClick={() => window.print()}>Print or save as PDF</GhostButton>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 rounded-xl border border-line bg-white divide-x divide-line">
+      <div className="grid grid-cols-2 lg:grid-cols-5 print:grid-cols-5 rounded-xl border border-line bg-white divide-x divide-line">
         {tiles.map((t) => (
           <div key={t.label} className="p-4">
             <p className={`font-serif text-3xl font-semibold ${t.tone}`}>{t.n}</p>

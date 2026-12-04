@@ -49,13 +49,19 @@ export default function Login() {
   return (
     <main className="min-h-screen grid lg:grid-cols-2">
       {/* Left brand panel (hidden on small screens) */}
-      <section className="hidden lg:flex flex-col justify-between bg-brand-deep text-white p-12">
-        <Logo />
-        <div className="max-w-md">
-          <h1 className="text-4xl leading-tight">{t('No patient is lost between visits.')}</h1>
-          <p className="mt-4 text-sb-text">
-            {t('Records, referrals, and follow-up reminders for the barangay health centers and the Rural Health Unit of Dalaguete.')}
-          </p>
+      <section className="hidden lg:flex relative overflow-hidden flex-col bg-brand-deep text-white p-12">
+        {/* Painting blended into the background: faded, low opacity, softened edges */}
+        <img src="/login-art.jpg" alt="" aria-hidden="true"
+          className="pointer-events-none select-none absolute bottom-0 right-0 w-72 opacity-30 mix-blend-luminosity blur-[1px]"
+          style={{ WebkitMaskImage: 'radial-gradient(ellipse at 60% 60%, #000 25%, transparent 72%)', maskImage: 'radial-gradient(ellipse at 60% 60%, #000 25%, transparent 72%)' }} />
+        <div className="relative"><Logo /></div>
+        <div className="relative flex-1 flex flex-col items-center justify-center text-center">
+          <div className="max-w-md">
+            <h1 className="text-4xl leading-tight">{t('Every mind deserves care, every step of the way.')}</h1>
+            <p className="mt-4 text-sb-text">
+              {t('A centralized system for managing mental health records, patient referrals, and follow-up appointments across barangay health centers and the Rural Health Unit.')}
+            </p>
+          </div>
         </div>
       </section>
 

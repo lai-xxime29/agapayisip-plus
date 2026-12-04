@@ -2,6 +2,9 @@
 // Words in {braces} are filled in by the app. Please have a native speaker review before the defense.
 export const CEB = {
   // Sign-in
+  'Every mind deserves care, every step of the way.': 'Matag hunahuna angay nga atimanon, sa matag lakang.',
+  'A centralized system for managing mental health records, patient referrals, and follow-up appointments across barangay health centers and the Rural Health Unit.':
+    'Usa ka sentralisadong sistema sa pagdumala sa mga rekord sa mental health, referral sa pasyente, ug follow-up nga appointment sa mga barangay health center ug sa Rural Health Unit.',
   'No patient is lost between visits.': 'Walay pasyente nga mawala tali sa mga pagbisita.',
   'Records, referrals, and follow-up reminders for the barangay health centers and the Rural Health Unit of Dalaguete.':
     'Mga rekord, referral, ug follow-up nga pahibalo para sa mga barangay health center ug sa Rural Health Unit sa Dalaguete.',
